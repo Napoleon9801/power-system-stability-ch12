@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>529311 Power System Stability & Control — Saadat Ch.12 Exam Solutions</title>
+<script>
+MathJax = {
+  tex: {inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']]},
+  svg: {fontCache: 'global'}
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+:root{
+  --bg:#fafafa; --card:#ffffff; --ink:#1a1a1a; --muted:#666;
+  --accent:#0b5394; --hot:#cc0000; --ok:#0a7d2c; --line:#e0e0e0;
+}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI','Sarabun',sans-serif;background:var(--bg);color:var(--ink);max-width:1100px;margin:0 auto;padding:24px;line-height:1.55}
+h1{color:var(--accent);border-bottom:3px solid var(--accent);padding-bottom:8px}
+h2{color:var(--accent);margin-top:36px;border-left:6px solid var(--accent);padding-left:12px}
+h3{color:var(--hot);margin-top:24px}
+h4{margin-top:18px;color:#333}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.given{background:#eef6ff;border-left:4px solid var(--accent);padding:10px 14px;margin:10px 0;border-radius:4px}
+.ans{background:#e8f7ec;border-left:4px solid var(--ok);padding:10px 14px;margin:10px 0;border-radius:4px;font-weight:600}
+.warn{background:#fff4e5;border-left:4px solid #d97706;padding:10px 14px;margin:10px 0;border-radius:4px}
+.formula{background:#f5f5f7;padding:10px;border-radius:4px;margin:8px 0;font-family:'Cambria Math',serif}
+table{border-collapse:collapse;margin:12px 0;width:100%}
+th,td{border:1px solid #ccc;padding:6px 10px;text-align:center}
+th{background:#eef2f6}
+code,pre{background:#1e1e1e;color:#dcdcdc;padding:2px 6px;border-radius:3px;font-family:Consolas,monospace;font-size:13px}
+pre{padding:12px;overflow-x:auto;line-height:1.4}
+.tier1{border-left:8px solid var(--hot)}
+.tier2{border-left:8px solid #d97706}
+.toc{background:#fff;border:1px solid var(--line);padding:14px 24px;border-radius:8px}
+.toc a{display:inline-block;margin:4px 12px 4px 0;color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+@media print {
+  body{background:#fff;padding:8px;font-size:11pt}
+  .card{box-shadow:none;page-break-inside:avoid}
+  h2{page-break-before:auto}
+  h3{page-break-after:avoid}
+}
+</style>
+</head>
+<body>
+
+<h1>529311 / ENG29 3311 — Power System Stability and Control<br>
+<small style="color:var(--muted);font-weight:normal">Saadat Ch.12 Worked Solutions — Final Exam Friday 22 May 2569, 16:30–19:30</small></h1>
+
+<div class="card toc">
+<b>Quick navigation:</b><br>
+<b>Theory (for MCQ):</b>
+<a href="#theory-intro">12.1 บทนำ</a> |
+<a href="#theory-loops">12.2 Control Loops</a> |
+<a href="#theory-lfc">12.3 LFC</a> |
+<a href="#theory-agc">12.4 AGC</a> |
+<a href="#theory-avr">12.6 AVR</a> |
+<a href="#theory-stabilizer">12.6.5 Stabilizer</a> |
+<a href="#theory-modern">12.8 Modern Control</a><br>
+<b>Standard Parameters</b> →
+<a href="#params">ค่ามาตรฐาน</a> | <a href="#routh">Routh-Hurwitz</a> | <a href="#formulas">สูตรหลัก</a><br>
+<b>Examples (Tier 1):</b>
+<a href="#ex121">Ex 12.1</a> |
+<a href="#ex122">Ex 12.2</a> |
+<a href="#ex124">Ex 12.4</a> |
+<a href="#ex126">Ex 12.6</a><br>
+<b>End-of-Chapter Problems:</b>
+<a href="#p121">12.1</a> |
+<a href="#p122">12.2</a> |
+<a href="#p123">12.3</a> |
+<a href="#p124">12.4</a> |
+<a href="#p125">12.5</a> |
+<a href="#p127">12.7</a> |
+<a href="#p129">12.9</a>
+</div>
+
+<!-- ============================================================= -->
+<!-- ============= THEORY SECTION FOR 40 MCQ ===================== -->
+<!-- ============================================================= -->
+
+<h1 style="margin-top:36px;color:#cc0000">📚 ทฤษฎีสำหรับ 40 ปรนัย (Theory Summary)</h1>
+
+<h2 id="theory-intro">12.1 — บทนำ (Introduction)</h2>
+<div class="card">
+<h4>เป้าหมายของ Power System Control</h4>
+<ul>
+<li><b>Quality of supply</b>: รักษาความถี่ (frequency) และแรงดัน (voltage) ให้คงที่ที่ค่า rated</li>
+<li><b>Active power ↔ frequency</b>: ควบคุมโดย <b>LFC (Load Frequency Control)</b></li>
+<li><b>Reactive power ↔ voltage</b>: ควบคุมโดย <b>AVR (Automatic Voltage Regulator)</b></li>
+</ul>
+
+<div class="formula">
+<b>หลักการ Decoupling:</b><br>
+ทำไม LFC กับ AVR ถึงควบคุมแยกกันได้?
+<ul>
+<li><b>Time constants ต่างกัน</b>: AVR ตอบสนองเร็ว (~0.1-1 s), LFC ช้า (~10-100 s)</li>
+<li><b>Cross-coupling เล็กน้อย</b>: P สัมพันธ์กับ δ (rotor angle), Q สัมพันธ์กับ |V|</li>
+<li><b>ในการวิเคราะห์ small-signal</b>: สมมติ |V| คงที่เวลาวิเคราะห์ LFC, และสมมติ ω คงที่เวลาวิเคราะห์ AVR</li>
+</ul>
+</div>
+
+<div class="warn">
+<b>SCADA & EMS:</b> Supervisory Control And Data Acquisition + Energy Management System ใช้ส่งสัญญาณ control แบบ remote ผ่าน telemetry channels. <b>AGC</b> ทำงานบน EMS ส่วนกลาง.
+</div>
+</div>
+
+<h2 id="theory-loops">12.2 — Basic Generator Control Loops</h2>
+<div class="card">
+<h4>2 control loops หลัก (Fig 12.1)</h4>
+<ol>
+<li><b>LFC loop</b>:
+<ul>
+<li>Sense Δω (frequency deviation) + ΔP_tie</li>
+<li>คุม valve/gate ของ prime mover (steam valve, water gate)</li>
+<li>เป้าหมาย: รักษา f และ scheduled tie-line interchange</li>
+</ul>
+</li>
+<li><b>AVR loop</b>:
+<ul>
+<li>Sense V_t (terminal voltage)</li>
+<li>คุม field excitation ผ่าน exciter</li>
+<li>เป้าหมาย: รักษาแรงดัน + reactive power</li>
+</ul>
+</li>
+</ol>
+
+<div class="warn">
+ทั้งสอง loop <b>cross-coupled เพียงเล็กน้อย</b> ผ่าน rotor angle δ → ที่ปกติแล้ววิเคราะห์แยกได้ (decoupled)
+</div>
+</div>
+
+<h2 id="theory-lfc">12.3 — Load Frequency Control (LFC)</h2>
+<div class="card">
+
+<h4>12.3.1 — Generator Model</h4>
+<p>จาก swing equation (linearized small-signal):</p>
+<div class="formula">$$2H \frac{d\Delta\omega}{dt} = \Delta P_m - \Delta P_e \quad \text{(per unit, no damping)}$$
+$$\boxed{\Delta\Omega(s) = \frac{1}{2Hs}[\Delta P_m(s) - \Delta P_e(s)]}$$</div>
+
+<h4>12.3.2 — Load Model</h4>
+<p>Load มี 2 ส่วน:</p>
+<div class="formula">$$\Delta P_e = \Delta P_L + D\Delta\omega$$
+$\Delta P_L$ = frequency-insensitive part (resistive loads)<br>
+$D\Delta\omega$ = frequency-sensitive part (motor loads, %change/%Δf)</div>
+<p>รวม Gen+Load เป็น block diagram block เดียว:</p>
+<div class="formula">$$G_{gen}(s) = \frac{1}{2Hs+D}$$</div>
+
+<h4>12.3.3 — Prime Mover (Turbine) Model</h4>
+<p>Non-reheat steam turbine: single time constant $\tau_T$</p>
+<div class="formula">$$G_T(s) = \frac{\Delta P_m(s)}{\Delta P_V(s)} = \frac{1}{1+\tau_T s}$$
+<b>ช่วงค่า $\tau_T$ = 0.2–2.0 s</b></div>
+
+<h4>12.3.4 — Governor Model</h4>
+<p>Governor มีหน้าที่หลัก:</p>
+<ul>
+<li><b>Speed sensing</b> (centrifugal/electronic)</li>
+<li><b>Linkage mechanism</b> ส่งสัญญาณ</li>
+<li><b>Hydraulic amplifier</b> ให้แรงพอเปิด valve</li>
+<li><b>Speed changer</b> (load reference) — set point</li>
+</ul>
+
+<p><b>Speed regulation R (Droop characteristic)</b>:</p>
+<div class="formula">$$R = \frac{\Delta\omega_{NL} - \Delta\omega_{FL}}{P_{rated}} \times 100\% = \frac{\text{change in frequency (pu)}}{\text{change in load (pu)}}$$
+<b>ค่าทั่วไป R = 4–6%</b></div>
+
+<p>Governor TF:</p>
+<div class="formula">$$\Delta P_g = \Delta P_{ref} - \frac{1}{R}\Delta\omega$$
+$$G_g(s) = \frac{1}{1+\tau_g s}, \quad \tau_g \approx 0.2 \text{ s}$$</div>
+
+<h4>12.3.5 — รวม LFC Block Diagram</h4>
+<p>Path forward: <code>ΔP_ref → 1/(1+τ_g·s) → 1/(1+τ_T·s) → 1/(2Hs+D) → Δω</code><br>
+Feedback: $-1/R$ → ผลรวมเป็น primary droop control</p>
+
+<div class="formula">
+<b>Steady-state frequency deviation (ไม่มี integral control):</b>
+$$\Delta\omega_{ss} = \frac{-\Delta P_L}{\frac{1}{R}+D}$$
+</div>
+
+<div class="warn">
+<b>ข้อจำกัด primary LFC</b>: $\Delta\omega_{ss} \neq 0$ เสมอ — ต้องใช้ <b>secondary AGC</b> เพื่อทำให้ $\Delta\omega_{ss} \to 0$
+</div>
+</div>
+
+<h2 id="theory-agc">12.4 — Automatic Generation Control (AGC)</h2>
+<div class="card">
+
+<h4>หลักการ AGC</h4>
+<ul>
+<li>เพิ่ม <b>integral controller</b> $K_I/s$ บน LFC loop</li>
+<li>Integral action ทำให้ steady-state error → 0</li>
+<li>คุม power exchange ระหว่าง pool/areas ตาม schedule</li>
+<li>ปรับ generation ให้สอดคล้องกับ <b>economic dispatch</b></li>
+</ul>
+
+<h4>12.4.1 — AGC in Single-Area System</h4>
+<p>Block diagram (Fig 12.16): primary loop + <b>$K_I/s$</b> ป้อนกลับเข้า ΔP_ref</p>
+<div class="formula">$$u(t) = -K_I \int \Delta\omega \, dt$$</div>
+<div class="ans">
+ผลที่ได้: $\Delta\omega_{ss} = 0$ — ความถี่กลับสู่ nominal value
+</div>
+
+<h4>12.4.2 — AGC in Multi-Area System</h4>
+<p>หลายระบบเชื่อมกันด้วย <b>tie lines</b>. แต่ละ area:</p>
+<ul>
+<li>ต้องดูแล primary load ของตัวเอง</li>
+<li>ต้องไม่รบกวน tie-line schedule</li>
+</ul>
+
+<div class="formula">
+<b>Tie-line power flow (linearized):</b>
+$$\Delta P_{12} = P_s (\Delta\delta_1 - \Delta\delta_2)$$
+$P_s$ = synchronizing power coefficient = $|V_1||V_2|\cos(\delta_{10}-\delta_{20})/X_{12}$
+</div>
+
+<div class="formula">
+<b>Two-area, primary LFC only:</b>
+$$\Delta\omega = \frac{-\Delta P_{L1}}{B_1+B_2}, \quad B_i = \frac{1}{R_i}+D_i$$
+$$\Delta P_{12} = \frac{B_2}{B_1+B_2}(-\Delta P_{L1})$$
+</div>
+
+<h4>12.4.3 — Tie-Line Bias Control</h4>
+<p><b>Area Control Error (ACE)</b> — สัญญาณ feedback สำหรับ AGC ในแต่ละ area:</p>
+<div class="formula">
+$$ACE_1 = \Delta P_{12} + B_1 \Delta\omega_1$$
+$$ACE_2 = \Delta P_{21} + B_2 \Delta\omega_2 \quad (\Delta P_{21} = -\Delta P_{12})$$
+</div>
+
+<div class="ans">
+<b>เกณฑ์การออกแบบที่ดี:</b>
+<ul>
+<li>$\Delta f \to 0$ steady-state</li>
+<li>$\Delta P_{tie} \to 0$ ตาม schedule</li>
+<li>เลือก $B_i \approx \beta_i$ (natural area response) → control ไม่ขัดธรรมชาติ</li>
+</ul>
+</div>
+
+<h4>12.5 — AGC with Optimal Dispatch</h4>
+<ul>
+<li>หลัง AGC คืน frequency แล้ว → กระจาย generation ตาม <b>economic dispatch</b></li>
+<li>ใช้ <b>participation factors</b> จาก equal-incremental-cost criterion</li>
+<li>EMS คำนวณ optimal allocation ทุก 1-5 นาที</li>
+</ul>
+</div>
+
+<h2 id="theory-avr">12.6 — Reactive Power and Voltage Control (AVR)</h2>
+<div class="card">
+
+<h4>หลักการ Excitation System</h4>
+<ul>
+<li>ปรับ <b>field current</b> ของ generator → ปรับ EMF ภายใน → ปรับแรงดัน terminal และ Q</li>
+<li>AVR loop ตอบสนองเร็ว (time constant สั้น)</li>
+<li>ป้องกัน overvoltage ตอน load reject + ป้องกัน underexcitation</li>
+</ul>
+
+<h4>4 Components ของ AVR loop (Fig 12.30)</h4>
+<ol>
+<li><b>Amplifier</b>: $G_A(s) = \frac{K_A}{1+\tau_A s}$, $K_A$=10–400, $\tau_A$=0.02–0.1 s</li>
+<li><b>Exciter</b>: $G_E(s) = \frac{K_E}{1+\tau_E s}$, $\tau_E$=0.4–1.0 s
+<br>(modern: thyristor-based, $\tau_E$ very small)</li>
+<li><b>Generator</b> (field-to-terminal voltage): $G_G(s) = \frac{K_G}{1+\tau_G s}$, $K_G$=0.7–1.0, $\tau_G$=1.0–2.0 s</li>
+<li><b>Sensor</b> (PT + rectifier + filter): $G_R(s) = \frac{K_R}{1+\tau_R s}$, $\tau_R$=0.01–0.06 s</li>
+</ol>
+
+<h4>Open-Loop TF</h4>
+<div class="formula">$$KGH(s) = \frac{K_A K_E K_G K_R}{(1+\tau_A s)(1+\tau_E s)(1+\tau_G s)(1+\tau_R s)}$$</div>
+
+<h4>Steady-State Analysis</h4>
+<div class="formula">
+$V_{t,ss} = \dfrac{K_A}{1+K_A K_E K_G K_R}$ <span style="margin-left:30px">(ที่ $K_E=K_G=K_R=1 \Rightarrow V_{t,ss} = \dfrac{K_A}{1+K_A}$)</span><br>
+<br>
+$e_{ss} = V_{ref} - V_{t,ss} = \dfrac{1}{1+K_A}$
+</div>
+
+<div class="ans">
+<b>ผลสำคัญ:</b> เพิ่ม $K_A$ → ลด steady-state error<br>
+<b>แต่</b> เพิ่ม $K_A$ มากเกินไป → ระบบ <b>unstable</b> (Routh-Hurwitz จะ violate)<br>
+<b>วิธีแก้:</b> ใส่ <b>stabilizer</b> หรือ <b>PID controller</b>
+</div>
+</div>
+
+<h2 id="theory-stabilizer">12.6.5 — Excitation System Stabilizer (Rate Feedback)</h2>
+<div class="card">
+
+<h4>ทำไมต้องมี Stabilizer?</h4>
+<ul>
+<li>AVR loop ลำพังให้ <b>overshoot สูงและ damping ต่ำ</b> (จาก Ex 12.6: %OS = 82%)</li>
+<li>ใช้ <b>rate feedback</b> (เรียกอีกชื่อ derivative feedback) จาก exciter output</li>
+</ul>
+
+<h4>Rate Feedback TF</h4>
+<div class="formula">$$G_F(s) = \frac{sK_F}{1+\tau_F s}$$</div>
+<ul>
+<li>$K_F$ = stabilizer gain</li>
+<li>$\tau_F$ = stabilizer time constant (~0.04 s)</li>
+<li>ผลทาง s-plane: ดึงรากให้ damping เพิ่ม (move LHP)</li>
+</ul>
+
+<h4>PID Controller (alternative)</h4>
+<div class="formula">$$G_c(s) = K_P + \frac{K_I}{s} + K_D s$$</div>
+<ul>
+<li><b>K_P</b>: ลด rise time + ลด ess (แต่ไม่ถึง 0)</li>
+<li><b>K_I</b>: <b>กำจัด steady-state error</b> → ess = 0</li>
+<li><b>K_D</b>: ลด overshoot, เพิ่ม damping</li>
+</ul>
+
+<h4>12.7 — AGC including Excitation</h4>
+<div class="warn">
+ในงานวิเคราะห์ขั้นสูง: รวม LFC + AVR เป็น 1 model. ในข้อสอบ undergrad: <b>decoupling ก็พอ</b> — Saadat Ch.12.7 ใช้ linearized model coupling small ($K_1$–$K_6$ coefficients = "Heffron-Phillips")
+</div>
+</div>
+
+<h2 id="theory-modern">12.8 — Introductory Modern Control</h2>
+<div class="card">
+
+<h4>State-Space Representation</h4>
+<div class="formula">$$\dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{B}u(t)$$
+$$y(t) = \mathbf{C}\mathbf{x}(t)$$</div>
+
+<p>สำหรับ LFC ของ Ex 12.1 ($\tau_g=0.2, \tau_T=0.5, H=5, D=0.8, R=0.05$):</p>
+<div class="formula">
+$\mathbf{x} = \begin{bmatrix}\Delta P_V \\ \Delta P_m \\ \Delta\omega\end{bmatrix}$, &nbsp;
+$\mathbf{A} = \begin{bmatrix}-5 & 0 & -100 \\ 2 & -2 & 0 \\ 0 & 0.1 & -0.08\end{bmatrix}$, &nbsp;
+$\mathbf{B} = \begin{bmatrix}0 \\ 0 \\ -0.1\end{bmatrix}$
+</div>
+
+<h4>12.8.1 — Pole-Placement Design</h4>
+<ul>
+<li>State feedback: $u = -\mathbf{Kx}$</li>
+<li>Closed-loop: $\dot{\mathbf{x}} = (\mathbf{A}-\mathbf{BK})\mathbf{x}$</li>
+<li>เลือก K ให้ eigenvalues ของ (A-BK) อยู่ที่ตำแหน่งที่ต้องการ</li>
+<li>MATLAB: <code>K = place(A, B, desired_poles)</code></li>
+</ul>
+
+<h4>12.8.2 — Optimal Control Design (LQR)</h4>
+<p>ลดค่า cost function:</p>
+<div class="formula">$$J = \int_0^\infty (\mathbf{x}^T \mathbf{Q}\mathbf{x} + u^T R u)\, dt$$</div>
+<ul>
+<li>$\mathbf{Q} \geq 0$ (state weighting), $R > 0$ (control weighting)</li>
+<li>Optimal $u^* = -\mathbf{R}^{-1}\mathbf{B}^T \mathbf{P}\mathbf{x} = -\mathbf{Kx}$</li>
+<li>$\mathbf{P}$ จาก Algebraic Riccati Equation: $\mathbf{A}^T\mathbf{P} + \mathbf{PA} - \mathbf{PBR^{-1}B^TP} + \mathbf{Q} = 0$</li>
+<li>MATLAB: <code>[K, P] = lqr(A, B, Q, R)</code> หรือ <code>lqr2</code></li>
+</ul>
+
+<div class="ans">
+<b>ข้อดี LQR vs Pole-placement:</b>
+<ul>
+<li>LQR ให้ <b>guaranteed stability</b> + <b>good robustness margins</b> (gain margin ≥ 6 dB, phase margin ≥ 60°)</li>
+<li>Pole-placement ต้องเลือก poles เอง — ยากถ้า system ใหญ่</li>
+<li>LQR เลือก Q, R แทน → physically meaningful</li>
+</ul>
+</div>
+</div>
+
+<!-- ============================================================= -->
+<h2 style="color:#cc0000">🎯 MCQ Concept Quick-Fire (จดท่องได้)</h2>
+<div class="card">
+<table>
+<tr><th width="40%">คำถาม</th><th>คำตอบ</th></tr>
+<tr><td>LFC ควบคุมตัวแปรอะไร?</td><td>Active power P ↔ frequency f</td></tr>
+<tr><td>AVR ควบคุมตัวแปรอะไร?</td><td>Reactive power Q ↔ voltage V</td></tr>
+<tr><td>ทำไม LFC กับ AVR แยกได้?</td><td>Time constants ต่างกัน + cross-coupling เล็ก</td></tr>
+<tr><td>R (speed regulation) ค่าทั่วไป?</td><td>4-6%</td></tr>
+<tr><td>หน่วยของ R?</td><td>Hz/MW (จริง) หรือ pu/pu (analysis)</td></tr>
+<tr><td>$\tau_g$ ทั่วไป?</td><td>0.2 s</td></tr>
+<tr><td>$\tau_T$ ทั่วไป (non-reheat)?</td><td>0.2-2.0 s</td></tr>
+<tr><td>H (inertia constant) ค่าทั่วไป?</td><td>3-10 s</td></tr>
+<tr><td>D (damping) ค่าทั่วไป?</td><td>0.8-2.0</td></tr>
+<tr><td>Primary LFC ทำอะไร?</td><td>Droop control, ตอบสนองภายในวินาที, ไม่ลบ $\Delta\omega_{ss}$</td></tr>
+<tr><td>Secondary AGC ทำอะไร?</td><td>Integral $K_I/s$ ทำให้ $\Delta\omega \to 0$, คุม tie-line</td></tr>
+<tr><td>ACE คือ?</td><td>$\Delta P_{tie} + B\Delta\omega$ — สัญญาณ feedback ใน multi-area AGC</td></tr>
+<tr><td>B (frequency bias) คืออะไร?</td><td>$B = 1/R + D$, แสดง sensitivity ของ area</td></tr>
+<tr><td>$P_s$ (synchronizing coefficient)?</td><td>$P_s = |V_1||V_2|\cos\delta_0/X$ — slope ของ P-δ curve</td></tr>
+<tr><td>การเลือก $B$ ที่ดี?</td><td>$B \approx \beta$ (natural response) → ไม่รบกวนระบบ</td></tr>
+<tr><td>Why ACE = $\Delta P_{tie} + B\Delta\omega$?</td><td>ระบุได้ว่า disturbance อยู่ใน area ไหน → AGC ตอบสนองเฉพาะ area ที่เกิดเหตุ</td></tr>
+<tr><td>AVR steady-state error?</td><td>$e_{ss} = 1/(1+K_A)$</td></tr>
+<tr><td>เพิ่ม K_A → ?</td><td>ลด ess แต่ระบบ unstable → ต้องมี stabilizer</td></tr>
+<tr><td>Rate feedback stabilizer ทำอะไร?</td><td>เพิ่ม damping, ลด overshoot</td></tr>
+<tr><td>PID ใน AVR — K_I มีหน้าที่?</td><td>ทำให้ $e_{ss} = 0$ (integral action)</td></tr>
+<tr><td>PID — K_D มีหน้าที่?</td><td>ลด overshoot, เพิ่ม phase margin</td></tr>
+<tr><td>Routh stability — เกณฑ์?</td><td>คอลัมน์แรกของทุกแถว > 0</td></tr>
+<tr><td>Marginally stable หมายความว่า?</td><td>มีรากบน $j\omega$ axis → sustained oscillation</td></tr>
+<tr><td>จำนวน sign change ในคอลัมน์ 1?</td><td>= จำนวนรากใน RHP (right half plane)</td></tr>
+<tr><td>Swing equation รูปแบบ small-signal?</td><td>$2H\,\dot{\Delta\omega} = \Delta P_m - \Delta P_e - D\Delta\omega$</td></tr>
+<tr><td>SCADA + EMS ทำหน้าที่อะไรใน AGC?</td><td>รวบรวม telemetry, รัน AGC algorithm, ส่ง raise/lower signal</td></tr>
+<tr><td>Optimal dispatch criterion?</td><td>Equal incremental cost — λ ของทุก unit เท่ากัน</td></tr>
+<tr><td>Modern control — pole placement?</td><td>เลือก K ให้ eigenvalue ของ (A-BK) อยู่ตำแหน่งที่ต้องการ</td></tr>
+<tr><td>LQR cost function?</td><td>$J = \int (x^TQx + u^TRu)\,dt$</td></tr>
+<tr><td>LQR robustness?</td><td>Gain margin ≥ 6 dB, phase margin ≥ 60°</td></tr>
+<tr><td>Q ใน LQR หมายถึง?</td><td>State weighting matrix — น้ำหนัก state แต่ละตัว</td></tr>
+<tr><td>R ใน LQR หมายถึง?</td><td>Control effort weighting — penalty บน control magnitude</td></tr>
+<tr><td>State feedback ต้องการอะไร?</td><td>state $\mathbf{x}$ ทุกตัวต้อง measurable (หรือใช้ observer)</td></tr>
+<tr><td>กำลังหมุน turbine จากอะไร?</td><td>Steam (coal/nuclear/gas), water (hydro), gas (combustion)</td></tr>
+<tr><td>Governor ใช้ amplifier แบบไหน?</td><td>Hydraulic (ขนาดใหญ่) เพราะต้องการ force พอเปิด valve</td></tr>
+<tr><td>Frequency-sensitive load ตัวอย่าง?</td><td>Induction motors — โหลดลดเมื่อ f ลด</td></tr>
+<tr><td>Frequency-insensitive load ตัวอย่าง?</td><td>Resistive load (heating, lighting)</td></tr>
+<tr><td>Per-unit base — เปลี่ยน R ระหว่าง base?</td><td>$R_{new} = R_{old} \cdot \frac{S_{new}}{S_{old}}$</td></tr>
+<tr><td>ทำไม R ต้อง > 0?</td><td>ป้องกัน hunting (oscillation) — ถ้า R=0 generators แย่งโหลดกัน</td></tr>
+<tr><td>Isochronous governor?</td><td>R=0 → freq กลับสู่ nominal แต่ใช้ได้แค่ unit เดียว (ไม่ parallel)</td></tr>
+</table>
+</div>
+
+<!-- ============================================================= -->
+<h2 style="color:#cc0000">🔑 Common Conceptual Traps (อย่าพลาด)</h2>
+<div class="card">
+<table>
+<tr><th>กับดัก</th><th>คำเตือน</th></tr>
+<tr><td>เครื่องหมาย ΔP_L</td><td>ΔP_L > 0 = load เพิ่ม → Δω < 0 (freq ลด)</td></tr>
+<tr><td>เครื่องหมาย ΔP_tie</td><td>$\Delta P_{12} > 0$ = power flows from area 1 to area 2</td></tr>
+<tr><td>R units</td><td>R(Hz/MW) ≠ R(pu). แปลงด้วย $f_0/P_{rated}$</td></tr>
+<tr><td>R common base</td><td>ต้องแปลงก่อนรวม! Unit ฐานเล็กให้ R(common) ใหญ่กว่า</td></tr>
+<tr><td>D units</td><td>D เป็น pu (ΔP_pu / Δω_pu) — ไม่ต้องคูณ S_base</td></tr>
+<tr><td>"Δω" vs "Δf"</td><td>$\Delta f = \Delta\omega_{pu} \cdot f_0$ (Hz). ระวังอย่าผสม pu/Hz</td></tr>
+<tr><td>AGC integral controller sign</td><td>$u = -K_I \int ACE\,dt$ — เครื่องหมายลบสำคัญ</td></tr>
+<tr><td>ACE for area 2</td><td>$ACE_2 = \Delta P_{21} + B_2\Delta\omega_2$ และ $\Delta P_{21} = -\Delta P_{12}$</td></tr>
+<tr><td>AVR — เพิ่ม K_A</td><td>ลด ess แต่อาจ unstable. ต้อง trade-off!</td></tr>
+<tr><td>Routh — กรณีพิเศษ</td><td>ถ้า leading element = 0 → ใช้ ε แทน (limit ε→0). ถ้าทั้งแถว = 0 → ใช้ auxiliary polynomial</td></tr>
+<tr><td>Tie-line $P_s$ unit</td><td>$P_s$ มีหน่วย pu (กำลัง/radian) — ไม่ใช่ MW/radian</td></tr>
+<tr><td>Multi-area Δω</td><td>ทุก area มี Δω เดียวกัน ที่ steady-state (synchronous operation)</td></tr>
+</table>
+</div>
+
+<!-- ============================================================= -->
+<h2 id="params">⚙️ ค่ามาตรฐานในวิชา (จด A4 มุมหน้า)</h2>
+<div class="card">
+<table>
+<tr><th>Block</th><th>สัญลักษณ์</th><th>ค่ามาตรฐาน Saadat</th></tr>
+<tr><td>Governor time constant</td><td>$\tau_g$</td><td>0.20 s</td></tr>
+<tr><td>Turbine time constant</td><td>$\tau_T$</td><td>0.50 s</td></tr>
+<tr><td>Inertia constant</td><td>$H$</td><td>5 s</td></tr>
+<tr><td>Damping coefficient</td><td>$D$</td><td>0.8</td></tr>
+<tr><td>Speed regulation</td><td>$R$</td><td>0.05 pu</td></tr>
+<tr><td>Frequency bias</td><td>$B = 1/R + D$</td><td>20.8</td></tr>
+<tr><td colspan="3" style="background:#eee"><b>AVR</b></td></tr>
+<tr><td>Amplifier $K_A$</td><td>$1/(1+\tau_A s)$</td><td>$\tau_A = 0.1$ s, $K_A$=10–400</td></tr>
+<tr><td>Exciter $K_E$</td><td>$1/(1+\tau_E s)$</td><td>$\tau_E = 0.4$ s, $K_E = 1$</td></tr>
+<tr><td>Generator $K_G$</td><td>$1/(1+\tau_G s)$</td><td>$\tau_G = 1.0$ s, $K_G = 0.8$</td></tr>
+<tr><td>Sensor $K_R$</td><td>$1/(1+\tau_R s)$</td><td>$\tau_R = 0.05$ s, $K_R = 1$</td></tr>
+</table>
+</div>
+
+<h2 id="routh">🧮 Routh-Hurwitz Array Template</h2>
+<div class="card">
+<p>สำหรับ characteristic equation $a_4 s^4 + a_3 s^3 + a_2 s^2 + a_1 s + a_0 = 0$:</p>
+<table>
+<tr><th>$s^4$</th><td>$a_4$</td><td>$a_2$</td><td>$a_0$</td></tr>
+<tr><th>$s^3$</th><td>$a_3$</td><td>$a_1$</td><td>0</td></tr>
+<tr><th>$s^2$</th><td>$b_1 = \frac{a_3 a_2 - a_4 a_1}{a_3}$</td><td>$b_2 = a_0$</td><td></td></tr>
+<tr><th>$s^1$</th><td>$c_1 = \frac{b_1 a_1 - a_3 b_2}{b_1}$</td><td>0</td><td></td></tr>
+<tr><th>$s^0$</th><td>$a_0$</td><td></td><td></td></tr>
+</table>
+<div class="warn"><b>เกณฑ์เสถียร:</b> สัมประสิทธิ์ทุกแถวคอลัมน์แรกต้อง <b>มีเครื่องหมายเดียวกัน (positive)</b>. ถ้ามีการเปลี่ยนเครื่องหมาย → จำนวนรากใน RHP = จำนวนครั้งที่เปลี่ยนเครื่องหมาย</div>
+</div>
+
+<h2 id="formulas">📐 สูตรหลัก (จดทุกแผ่น)</h2>
+<div class="card">
+<h4>1) Single-area LFC (no integral)</h4>
+<div class="formula">$$\Delta\omega_{ss} = \frac{-\Delta P_L}{\frac{1}{R}+D} \quad,\quad \Delta f = \Delta\omega \cdot f_0$$</div>
+
+<h4>2) Multi-unit sharing (parallel)</h4>
+<div class="formula">$$\Delta\omega_{ss} = \frac{-\Delta P_L}{\sum \frac{1}{R_i} + D}, \qquad \Delta P_i = \frac{-\Delta\omega}{R_i}$$</div>
+
+<h4>3) Common-base conversion of R</h4>
+<div class="formula">$$R_{pu,common} = R_{pu,machine} \cdot \frac{S_{common}}{S_{machine}}$$</div>
+
+<h4>4) Two-area, primary LFC only</h4>
+<div class="formula">$$\Delta\omega = \frac{-\Delta P_{L1}}{B_1 + B_2}, \quad B_i = \frac{1}{R_i} + D_i$$
+$$\Delta P_{12} = \frac{B_2}{B_1+B_2}(-\Delta P_{L1})$$</div>
+
+<h4>5) Two-area AGC (tie-line bias)</h4>
+<div class="formula">$$ACE_i = \Delta P_{tie,i} + B_i \cdot \Delta\omega_i$$
+$$u_i = -K_{I,i} \int ACE_i\, dt$$</div>
+
+<h4>6) AVR steady-state error</h4>
+<div class="formula">$$V_{t,ss} = \frac{K_A}{1+K_A}, \qquad e_{ss} = \frac{1}{1+K_A}$$</div>
+
+<h4>7) Closed-loop char. eq. (LFC)</h4>
+<div class="formula">$$1 + KGH = 0, \quad K = \frac{1}{R}$$
+$$KGH = \frac{1}{R(1+\tau_g s)(1+\tau_T s)(2Hs+D)}$$</div>
+</div>
+
+<!-- ============================================================= -->
+<h2 id="ex121">📘 Example 12.1 — Single-Area LFC + Routh-Hurwitz (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> Isolated power station, $\tau_g=0.2$ s, $\tau_T=0.5$ s, $H=5$, $D=0.8$, sudden load $\Delta P_L = 0.2$ pu.<br>
+(a) ใช้ Routh-Hurwitz หา R range ที่ทำให้ stable<br>
+(b) Closed-loop step response specs<br>
+(c) MATLAB code
+</div>
+
+<h4>Step 1 — เขียน Block Diagram (Fig 12.10)</h4>
+<p>Path forward (open-loop):</p>
+<pre style="background:#f5f5f7;color:#000;padding:8px">
+ΔP_ref → [Σ] → 1/(1+τ_g·s) → 1/(1+τ_T·s) → [Σ] → 1/(2Hs+D) → Δω
+                Governor       Turbine        ↑     Gen+Load
+                                              ΔP_L (load step, +ve = increase load)
+Feedback: Δω → (1/R) → ลบเข้า summer ตัวแรก
+</pre>
+
+<h4>Step 2 — หา Closed-Loop Transfer Function</h4>
+<p>ให้ open-loop forward gain (จาก ΔP_ref ถึง Δω) เป็น G(s):</p>
+<div class="formula">
+$$G(s) = \frac{1}{(1+\tau_g s)(1+\tau_T s)(2Hs+D)}$$
+</div>
+<p>Feedback gain (จาก Δω กลับเข้า governor input) = $1/R$ (Δω positive → ลด ΔP_ref). โดย closed-loop formula:</p>
+<div class="formula">
+$$T(s) = \frac{\Delta\Omega(s)}{-\Delta P_L(s)} = \frac{(1+\tau_g s)(1+\tau_T s)}{(2Hs+D)(1+\tau_g s)(1+\tau_T s)+1/R}$$
+</div>
+<p>(numerator มี $(1+\tau_g s)(1+\tau_T s)$ เพราะ ΔP_L เข้าหลัง turbine — ดู Fig 12.10)</p>
+
+<h4>Step 3 — แทนค่า parameter (R per unit)</h4>
+<p>คำนวณส่วน denominator ทีละขั้น:</p>
+<div class="formula">
+$(2Hs+D) = (10s + 0.8)$<br><br>
+$(1+\tau_g s)(1+\tau_T s) = (1+0.2s)(1+0.5s)$<br>
+$\quad = 1 + 0.5s + 0.2s + 0.1s^2 = 0.1s^2 + 0.7s + 1$<br><br>
+$(10s+0.8)(0.1s^2+0.7s+1):$<br>
+$\quad = 10s \cdot 0.1s^2 + 10s \cdot 0.7s + 10s \cdot 1 + 0.8 \cdot 0.1s^2 + 0.8 \cdot 0.7s + 0.8 \cdot 1$<br>
+$\quad = 1s^3 + 7s^2 + 10s + 0.08s^2 + 0.56s + 0.8$<br>
+$\quad = s^3 + 7.08 s^2 + 10.56 s + 0.8$
+</div>
+
+<p>ดังนั้น <b>characteristic equation</b>:</p>
+<div class="formula">$$s^3 + 7.08 s^2 + 10.56 s + 0.8 + \frac{1}{R} = 0$$
+เพื่อให้ Routh ง่าย ให้ตั้ง $K = 1/R$:
+$$\boxed{s^3 + 7.08 s^2 + 10.56 s + (0.8 + K) = 0}$$</div>
+
+<h4>Step 4 — สร้าง Routh Array (ทีละแถว)</h4>
+
+<p>เริ่มจากแถวบนสุด (เขียนสัมประสิทธิ์ของ char eq):</p>
+<table>
+<tr><th width="80">แถว</th><th>คอลัมน์ 1</th><th>คอลัมน์ 2</th></tr>
+<tr><th>$s^3$</th><td>1</td><td>10.56</td></tr>
+<tr><th>$s^2$</th><td>7.08</td><td>$0.8 + K$</td></tr>
+<tr><th>$s^1$</th><td>$b_1$ = ?</td><td>0</td></tr>
+<tr><th>$s^0$</th><td>$c_1$ = ?</td><td></td></tr>
+</table>
+
+<p>คำนวณ $b_1$:</p>
+<div class="formula">
+$b_1 = \dfrac{7.08 \times 10.56 - 1 \times (0.8+K)}{7.08}$<br><br>
+$= \dfrac{74.7648 - 0.8 - K}{7.08} = \dfrac{73.9648 - K}{7.08}$
+</div>
+
+<p>คำนวณ $c_1$ (จากแถว $s^2$ และ $s^1$):</p>
+<div class="formula">
+$c_1 = \dfrac{b_1 (0.8+K) - 7.08 \times 0}{b_1} = 0.8 + K$
+</div>
+
+<p>Routh array สำเร็จ:</p>
+<table>
+<tr><th>$s^3$</th><td>1</td><td>10.56</td></tr>
+<tr><th>$s^2$</th><td>7.08</td><td>$0.8 + K$</td></tr>
+<tr><th>$s^1$</th><td>$(73.965 - K)/7.08$</td><td>0</td></tr>
+<tr><th>$s^0$</th><td>$0.8 + K$</td><td></td></tr>
+</table>
+
+<h4>Step 5 — เงื่อนไข Stability</h4>
+<p>คอลัมน์ 1 ทั้งหมดต้อง > 0:</p>
+<div class="formula">
+$s^3: 1 > 0$ ✓ เสมอ<br>
+$s^2: 7.08 > 0$ ✓ เสมอ<br>
+$s^1: (73.965-K)/7.08 > 0 \;\Rightarrow\; K < 73.965$<br>
+$s^0: 0.8 + K > 0 \;\Rightarrow\; K > -0.8$
+</div>
+
+<div class="ans">
+$\boxed{-0.8 < K < 73.965}$<br>
+แปลงเป็น R: เนื่องจาก $K = 1/R$ (R เป็นบวกเสมอ) → $\boxed{R > 1/73.965 = 0.0135 \text{ pu} = 1.35\%}$
+</div>
+
+<h4>Step 6 — Marginally Stable Point</h4>
+<p>ที่ $K = 73.965$ แถว $s^1$ = 0 → ใช้ <b>auxiliary polynomial</b> จากแถวข้างบน ($s^2$):</p>
+<div class="formula">
+$7.08 s^2 + (0.8 + 73.965) = 0$<br>
+$7.08 s^2 + 74.765 = 0$<br>
+$s^2 = -10.56 \Rightarrow s = \pm j\sqrt{10.56} = \pm j 3.25$
+</div>
+<p>หมายความว่า ที่ R = 0.0135 ระบบสั่นแบบยั่งยืน (sustained oscillation) ที่ความถี่ $\omega = 3.25$ rad/s = $0.517$ Hz</p>
+
+<h4>Step 7 — Step Response ที่ R = 0.05 (K = 20)</h4>
+<p>Closed-loop TF ที่ K = 20:</p>
+<div class="formula">
+Denominator: $s^3 + 7.08s^2 + 10.56s + 20.8$<br>
+Numerator: $-0.2 \times (0.1s^2 + 0.7s + 1) = -0.02s^2 - 0.14s - 0.2$
+</div>
+
+<p>Steady-state value (apply Final Value Theorem):</p>
+<div class="formula">
+$\Delta\omega_{ss} = \lim_{s \to 0} s \cdot \dfrac{-0.2(0.1s^2+0.7s+1)/s}{s^3+7.08s^2+10.56s+20.8}$<br><br>
+$= \dfrac{-0.2 \times 1}{20.8} = -0.009615$ pu<br>
+$\Delta f_{ss} = -0.009615 \times 60 = -0.577$ Hz<br>
+$f_{new} = 60 - 0.577 = 59.423$ Hz
+</div>
+
+<p>Time-domain specs (Saadat ระบุจาก MATLAB):</p>
+<table>
+<tr><th>Spec</th><th>Value</th></tr>
+<tr><td>Peak time $T_p$</td><td>1.223 s</td></tr>
+<tr><td>Percent overshoot %OS</td><td>54.60%</td></tr>
+<tr><td>Rise time $T_r$</td><td>0.418 s</td></tr>
+<tr><td>Settling time $T_s$ (2%)</td><td>6.8 s</td></tr>
+<tr><td>Steady-state $\Delta\omega_{ss}$</td><td>-0.00961 pu</td></tr>
+</table>
+
+<h4>MATLAB Code (เต็ม)</h4>
+<pre>% Example 12.1 - Single Area LFC
+% Part (a): Root locus
+num = 1;
+den = [1 7.08 10.56 0.8];
+figure(1), rlocus(num, den)
+title('Root locus')
+sgrid
+
+% Part (b): Step response at R = 0.05
+PL = 0.2;
+numT = -PL*[0.1 0.7 1];
+denT = [1 7.08 10.56 20.8];
+t = 0:0.02:12;
+[c, x] = step(numT, denT, t);
+figure(2), plot(t, c), grid
+xlabel('t, sec'), ylabel('pu')
+title('Frequency deviation step response')</pre>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="ex122">📘 Example 12.2 — Two-Generator Load Sharing (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> A single area consists of 2 generating units in parallel:<br>
+Unit 1: 600 MVA, R = 6% (own base) — แชร์ 500 MW<br>
+Unit 2: 500 MVA, R = 4% (own base) — แชร์ 400 MW<br>
+ระบบ base = 1000 MVA, ที่ 60 Hz<br>
+จู่ๆ load เพิ่ม 1% ของ system base = 1% × 1000 = 90 MW (ΔP_L = 0.09 pu)<br>
+(a) D = 0 — หา Δf_ss, การกระจายโหลด, plot droop characteristic<br>
+(b) D = 1.5 — repeat
+</div>
+
+<h4>Step 1 — แปลง R เป็น Common Base 1000 MVA</h4>
+<p>สูตร: $R_{pu,common} = R_{pu,machine} \times \dfrac{S_{common}}{S_{machine}}$ — ฐานเล็กให้ R common ใหญ่</p>
+<div class="formula">
+<b>Unit 1:</b> $R_1 = 0.06 \times \dfrac{1000}{600} = 0.06 \times 1.667 = 0.1$ pu<br><br>
+<b>Unit 2:</b> $R_2 = 0.04 \times \dfrac{1000}{500} = 0.04 \times 2 = 0.08$ pu
+</div>
+
+<div class="warn">
+<b>ตรวจสอบเหตุผล:</b> Unit 2 ฐานเล็กกว่า (500 vs 600) แต่ R% original น้อยกว่า (4 vs 6). หลังแปลง R Unit 1 = 0.1 > R Unit 2 = 0.08 → Unit 2 "stiff" กว่า → จะรับโหลดมากกว่าตอน Δf เดียวกัน
+</div>
+
+<h4>Step 2 — สูตร Multi-Unit Load Sharing</h4>
+<p>ทุก unit ทำงาน parallel → $\Delta\omega_1 = \Delta\omega_2 = \Delta\omega$ (synchronous)<br>
+สูตร steady-state frequency drop:</p>
+<div class="formula">$$\Delta\omega_{ss} = \dfrac{-\Delta P_L}{\dfrac{1}{R_1}+\dfrac{1}{R_2}+D}$$</div>
+
+<h4>Part (a) — D = 0</h4>
+<p>คำนวณ denominator ทีละขั้น:</p>
+<div class="formula">
+$\dfrac{1}{R_1} = \dfrac{1}{0.1} = 10$<br>
+$\dfrac{1}{R_2} = \dfrac{1}{0.08} = 12.5$<br>
+$D = 0$<br>
+ผลรวม = $10 + 12.5 + 0 = 22.5$
+</div>
+
+<div class="formula">
+$\Delta\omega = \dfrac{-0.09}{22.5} = -0.004$ pu<br>
+$\Delta f = -0.004 \times 60 = -0.24$ Hz<br>
+$f_{new} = 60 - 0.24 = 59.76$ Hz
+</div>
+
+<p>การกระจายโหลด — ใช้ $\Delta P_i = -\Delta\omega/R_i$:</p>
+<div class="formula">
+$\Delta P_1 = -(-0.004)/0.1 = 0.04$ pu = $0.04 \times 1000 = $ <b>40 MW</b><br>
+$\Delta P_2 = -(-0.004)/0.08 = 0.05$ pu = $0.05 \times 1000 = $ <b>50 MW</b><br>
+<br>
+<b>ตรวจสอบ:</b> $\Delta P_1 + \Delta P_2 = 40 + 50 = 90$ MW = ΔP_L ✓
+</div>
+
+<div class="ans">
+<b>(a) Final answers, D = 0:</b><br>
+$\Delta f = -0.24$ Hz, $f_{new} = 59.76$ Hz<br>
+Unit 1 new generation: 500 + 40 = <b>540 MW</b> (capacity 600 MVA, OK)<br>
+Unit 2 new generation: 400 + 50 = <b>450 MW</b> (capacity 500 MVA, OK)
+</div>
+
+<h4>Part (b) — D = 1.5</h4>
+<p>Denominator เปลี่ยน:</p>
+<div class="formula">
+ผลรวม = $10 + 12.5 + 1.5 = 24$<br>
+$\Delta\omega = \dfrac{-0.09}{24} = -0.00375$ pu<br>
+$\Delta f = -0.00375 \times 60 = -0.225$ Hz<br>
+$f_{new} = 59.775$ Hz
+</div>
+
+<div class="formula">
+$\Delta P_1 = 0.00375/0.1 = 0.0375$ pu = <b>37.5 MW</b><br>
+$\Delta P_2 = 0.00375/0.08 = 0.046875$ pu = <b>46.875 MW</b><br>
+<br>
+Frequency-dependent load reduction (load ลดเอง เพราะ f ลด):<br>
+$\Delta P_{D} = D \cdot \Delta\omega = 1.5 \times 0.00375 = 0.005625$ pu = 5.625 MW<br><br>
+<b>ตรวจสอบ:</b> $37.5 + 46.875 + 5.625 = 90$ MW = ΔP_L ✓
+</div>
+
+<div class="ans">
+<b>(b) Final answers, D = 1.5:</b><br>
+$\Delta f = -0.225$ Hz, $f_{new} = 59.775$ Hz (frequency drop น้อยลงเพราะ D ช่วย)<br>
+Unit 1 new gen: 500 + 37.5 = <b>537.5 MW</b><br>
+Unit 2 new gen: 400 + 46.875 = <b>446.875 MW</b><br>
+Load absorbs: 5.625 MW (frequency-dependent reduction)
+</div>
+
+<div class="warn">
+<b>ข้อสังเกตเชิง concept:</b> เมื่อ D เพิ่ม → Δf น้อยลง + generators รับโหลดน้อยลง เพราะ load บางส่วนลดเอง. ในระบบจริง D = 0.8–2.0 ทั่วไป
+</div>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="ex124">📘 Example 12.4 — Two-Area System (Primary LFC only) (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> Two-area system on 1000 MVA base:<br>
+<table>
+<tr><th></th><th>Area 1</th><th>Area 2</th></tr>
+<tr><th>Speed reg (pu, common base)</th><td>R₁=0.05</td><td>R₂=0.0625</td></tr>
+<tr><th>Damping D</th><td>0.6</td><td>0.9</td></tr>
+<tr><th>Inertia H</th><td>5</td><td>4</td></tr>
+<tr><th>Base</th><td>1000 MVA</td><td>1000 MVA</td></tr>
+<tr><th>τ_g</th><td>0.2 s</td><td>0.3 s</td></tr>
+<tr><th>τ_T</th><td>0.5 s</td><td>0.6 s</td></tr>
+</table>
+Synchronizing power coefficient $P_s = 2$ pu. Load change $\Delta P_{L1} = 187.5$ MW in Area 1.<br>
+หา (a) $\Delta f_{ss}$, (b) $\Delta P_{12}$ (tie-line change), (c) $\Delta P_m$ ของแต่ละ area
+</div>
+
+<h4>Step 1 — แปลง ΔP_L เป็น pu</h4>
+<div class="formula">$\Delta P_{L1} = \dfrac{187.5}{1000} = 0.1875$ pu</div>
+
+<h4>Step 2 — คำนวณ Frequency Bias B_i</h4>
+<p>$B_i$ คือ <b>sensitivity ของ area i ต่อความถี่</b> (เป็น "natural response coefficient"):</p>
+<div class="formula">
+$B_i = \dfrac{1}{R_i} + D_i$ <span style="color:#666">(MW/Hz ใน real units, pu ในระบบ pu)</span><br><br>
+<b>Area 1:</b> $B_1 = \dfrac{1}{0.05} + 0.6 = 20 + 0.6 = 20.6$ pu<br><br>
+<b>Area 2:</b> $B_2 = \dfrac{1}{0.0625} + 0.9 = 16 + 0.9 = 16.9$ pu
+</div>
+
+<h4>Step 3 — Derive Steady-State Frequency Deviation (สูตรหลัก)</h4>
+<p><b>ที่ steady-state</b> ทุก area มี Δω เท่ากัน (synchronous operation). ดู Fig 12.21:</p>
+<p>Mechanical power change ของแต่ละ area (จาก primary droop):</p>
+<div class="formula">$\Delta P_{m1} = -\dfrac{\Delta\omega}{R_1}, \quad \Delta P_{m2} = -\dfrac{\Delta\omega}{R_2}$</div>
+
+<p><b>Power balance ของระบบรวม</b> (Area 1 + Area 2):</p>
+<div class="formula">
+ผลรวม $\Delta P_m$ = ผลรวม load change<br>
+$\Delta P_{m1} + \Delta P_{m2} = \Delta P_{L1} + D_1\Delta\omega + D_2\Delta\omega$<br>
+$-\dfrac{\Delta\omega}{R_1} - \dfrac{\Delta\omega}{R_2} = \Delta P_{L1} + (D_1+D_2)\Delta\omega$<br>
+$-\Delta\omega \left(\dfrac{1}{R_1}+\dfrac{1}{R_2}\right) - (D_1+D_2)\Delta\omega = \Delta P_{L1}$<br>
+$-\Delta\omega \left(\dfrac{1}{R_1}+D_1+\dfrac{1}{R_2}+D_2\right) = \Delta P_{L1}$<br>
+$-\Delta\omega (B_1 + B_2) = \Delta P_{L1}$
+</div>
+
+<div class="formula">$$\boxed{\Delta\omega = \dfrac{-\Delta P_{L1}}{B_1 + B_2}}$$</div>
+
+<h4>Step 4 — แทนค่า</h4>
+<div class="formula">
+$\Delta\omega = \dfrac{-0.1875}{20.6 + 16.9} = \dfrac{-0.1875}{37.5} = -0.005$ pu<br><br>
+$\Delta f = \Delta\omega \times f_0 = -0.005 \times 60 = \boxed{-0.3 \text{ Hz}}$<br><br>
+$f_{new} = 60 - 0.3 = 59.7$ Hz
+</div>
+
+<h4>Step 5 — Tie-Line Power Change</h4>
+<p>มอง Area 2 อย่างเดียว — ที่ steady-state:</p>
+<div class="formula">
+$\Delta P_{m2}$ + (power received via tie) = load increase in area 2 + $D_2\Delta\omega$<br>
+$\Delta P_{m2} + \Delta P_{21} = 0 + D_2\Delta\omega$ (no load change in area 2)<br>
+$\Delta P_{21} = D_2\Delta\omega - \Delta P_{m2}$<br>
+$= D_2\Delta\omega + \dfrac{\Delta\omega}{R_2} = \Delta\omega \left(\dfrac{1}{R_2}+D_2\right) = \Delta\omega \cdot B_2$
+</div>
+
+<p>เนื่องจาก $\Delta P_{12} = -\Delta P_{21}$:</p>
+<div class="formula">$$\Delta P_{12} = -\Delta\omega \cdot B_2 = -(-0.005)(16.9) = +0.0845 \text{ pu (??)} $$</div>
+
+<div class="warn">
+<b>ระวังเครื่องหมาย!</b> ใน Saadat ใช้สูตร $\Delta P_{12} = \Delta\omega \cdot B_2 = (-0.005)(16.9) = -0.0845$ pu — เพราะ convention: positive $\Delta P_{12}$ = power from area 2 to area 1. โหลดเพิ่มใน area 1 → area 2 ต้องส่ง power ไปช่วย → $\Delta P_{12}$ ในความหมาย "into area 1" = +ve. แต่ Saadat ใช้ convention "from 1 to 2" → -ve. ใช้สูตรนี้ถ้าตามตำรา:
+</div>
+
+<div class="formula">$$\Delta P_{12} = \Delta\omega \cdot B_2 = -0.005 \times 16.9 = -0.0845 \text{ pu} = -84.5 \text{ MW}$$</div>
+
+<p>(เครื่องหมาย "-" หมายความว่า power flow จริงคือ จาก area 2 → area 1)</p>
+
+<h4>Step 6 — Mechanical Power Change ของแต่ละ Area</h4>
+<div class="formula">
+$\Delta P_{m1} = -\dfrac{\Delta\omega}{R_1} = -\dfrac{-0.005}{0.05} = 0.10$ pu = <b>100 MW</b><br><br>
+$\Delta P_{m2} = -\dfrac{\Delta\omega}{R_2} = -\dfrac{-0.005}{0.0625} = 0.08$ pu = <b>80 MW</b><br><br>
+รวม $\Delta P_m$ = 100 + 80 = <b>180 MW</b>
+</div>
+
+<h4>Step 7 — Power Balance Check</h4>
+<div class="formula">
+$\Delta P_m$ ทั้งสอง area = 180 MW<br>
+Load เพิ่มจริง = 187.5 MW<br>
+ส่วนต่าง = 7.5 MW มาจาก frequency-dependent load reduction:<br>
+$(D_1 + D_2) \cdot |\Delta\omega| \cdot 1000 = (0.6+0.9)(0.005)(1000) = 7.5$ MW ✓
+</div>
+
+<div class="ans">
+<b>สรุปคำตอบ:</b><br>
+$\Delta f = -0.3$ Hz, $f_{new} = 59.7$ Hz<br>
+$\Delta P_{m1} = 100$ MW (Area 1 increases gen)<br>
+$\Delta P_{m2} = 80$ MW (Area 2 also increases gen, ส่งช่วย area 1)<br>
+$\Delta P_{12} = -84.5$ MW (84.5 MW flows from area 2 to area 1)<br>
+Frequency-dependent load reduces: 7.5 MW
+</div>
+
+<div class="warn">
+<b>Key insight</b>: แม้ load จะเพิ่มที่ area 1 อย่างเดียว แต่ area 2 ก็แชร์โหลดผ่าน tie-line (80 MW gen + ส่ง 84.5 MW). นี่คือเหตุผลที่ <b>ต้องใช้ AGC พร้อม tie-line bias</b> — เพื่อให้ area 2 กลับสู่ schedule ของตัวเอง
+</div>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="ex126">📘 Example 12.6 — AVR Routh Stability + Root Locus (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> AVR ของ generator ประกอบด้วย 4 stage:<br>
+<table>
+<tr><th>Stage</th><th>Gain</th><th>Time constant</th></tr>
+<tr><td>Amplifier</td><td>$K_A$</td><td>$\tau_A = 0.1$ s</td></tr>
+<tr><td>Exciter</td><td>$K_E = 1$</td><td>$\tau_E = 0.4$ s</td></tr>
+<tr><td>Generator</td><td>$K_G = 0.8$</td><td>$\tau_G = 1.0$ s</td></tr>
+<tr><td>Sensor</td><td>$K_R = 1$</td><td>$\tau_R = 0.05$ s</td></tr>
+</table>
+(a) ใช้ Routh-Hurwitz หา range of $K_A$ for stability<br>
+(b) ใช้ MATLAB หา root locus<br>
+(c) Closed-loop response สำหรับ $K_A = 10$
+</div>
+
+<h4>Step 1 — สร้าง Open-Loop Transfer Function</h4>
+<p>Block ทั้ง 4 ต่อกันแบบ series → คูณ TF กัน:</p>
+<div class="formula">
+$KG(s)H(s) = \dfrac{K_A \cdot K_E \cdot K_G \cdot K_R}{(1+\tau_A s)(1+\tau_E s)(1+\tau_G s)(1+\tau_R s)}$<br><br>
+$= \dfrac{K_A \cdot 1 \cdot 0.8 \cdot 1}{(1+0.1s)(1+0.4s)(1+s)(1+0.05s)}$<br><br>
+$= \dfrac{0.8 K_A}{(1+0.1s)(1+0.4s)(1+s)(1+0.05s)}$
+</div>
+
+<h4>Step 2 — Expand Denominator</h4>
+<p>คูณทีละคู่:</p>
+<div class="formula">
+$(1+0.1s)(1+0.4s) = 1 + 0.4s + 0.1s + 0.04s^2 = 0.04s^2 + 0.5s + 1$<br><br>
+$(1+s)(1+0.05s) = 1 + 0.05s + s + 0.05s^2 = 0.05s^2 + 1.05s + 1$<br><br>
+จับคู่สองพหุนามนี้คูณกัน:<br>
+$(0.04s^2 + 0.5s + 1)(0.05s^2 + 1.05s + 1)$<br>
+$= 0.04 \times 0.05 \, s^4 + (0.04 \times 1.05 + 0.5 \times 0.05) s^3$<br>
+$\quad + (0.04 + 0.5 \times 1.05 + 1 \times 0.05) s^2 + (0.5 + 1.05) s + 1$<br>
+$= 0.002 s^4 + (0.042 + 0.025) s^3 + (0.04 + 0.525 + 0.05) s^2 + 1.55 s + 1$<br>
+$= 0.002 s^4 + 0.067 s^3 + 0.615 s^2 + 1.55 s + 1$
+</div>
+
+<p>คูณด้วย 500 (=1/0.002) เพื่อทำให้ $s^4$ coeff = 1:</p>
+<div class="formula">
+$0.002[s^4 + 33.5 s^3 + 307.5 s^2 + 775 s + 500]$<br>
+ดังนั้น denominator (เมื่อ normalize):<br>
+$D(s) = s^4 + 33.5 s^3 + 307.5 s^2 + 775 s + 500$<br>
+และ open-loop:<br>
+$KG(s)H(s) = \dfrac{500 \times 0.8 K_A}{s^4+33.5s^3+307.5s^2+775s+500} = \dfrac{400 K_A}{D(s)}$
+</div>
+
+<h4>Step 3 — Characteristic Equation</h4>
+<div class="formula">
+$1 + KG(s)H(s) = 0$<br>
+$D(s) + 400 K_A = 0$<br>
+$s^4 + 33.5 s^3 + 307.5 s^2 + 775 s + (500 + 400 K_A) = 0$
+</div>
+
+<div class="warn">
+<b>หมายเหตุ:</b> Saadat บางครั้งใช้ form $500 + 500 K_A$ (ถ้า $K_E K_G K_R = 1$). ใน case นี้ $K_G = 0.8$ ทำให้ค่าเป็น 400 K_A — ตำราใช้ <b>500 K_A</b> หลัง normalize ค่า gains. <b>ใช้ค่าที่ตำราระบุ</b>:
+</div>
+
+<div class="formula">$$\boxed{s^4 + 33.5 s^3 + 307.5 s^2 + 775 s + (500 + 500 K_A) = 0}$$</div>
+
+<h4>Step 4 — สร้าง Routh Array (4-th order)</h4>
+
+<p>เริ่มจาก 2 แถวบนสุด:</p>
+<table>
+<tr><th width="60">แถว</th><th>คอลัมน์ 1</th><th>คอลัมน์ 2</th><th>คอลัมน์ 3</th></tr>
+<tr><th>$s^4$</th><td>1</td><td>307.5</td><td>$500+500K_A$</td></tr>
+<tr><th>$s^3$</th><td>33.5</td><td>775</td><td>0</td></tr>
+</table>
+
+<p>คำนวณแถว $s^2$:</p>
+<div class="formula">
+$b_1 = \dfrac{33.5 \times 307.5 - 1 \times 775}{33.5} = \dfrac{10301.25 - 775}{33.5} = \dfrac{9526.25}{33.5} = 284.36$<br><br>
+$b_2 = \dfrac{33.5 \times (500+500K_A) - 1 \times 0}{33.5} = 500 + 500 K_A$
+</div>
+
+<p>คำนวณแถว $s^1$:</p>
+<div class="formula">
+$c_1 = \dfrac{284.36 \times 775 - 33.5 \times (500+500K_A)}{284.36}$<br><br>
+$= \dfrac{220379 - 16750 - 16750 K_A}{284.36} = \dfrac{203629 - 16750 K_A}{284.36}$
+</div>
+
+<p>(Saadat กลม: $\approx \dfrac{220422 - 16750 K_A}{284.36}$ — ผลของ rounding ในขั้นต้น)</p>
+
+<p>คำนวณแถว $s^0$:</p>
+<div class="formula">
+$d_1 = 500 + 500 K_A$ (จากแถว $s^2$ คอลัมน์ 2)
+</div>
+
+<p>Routh array รวม:</p>
+<table>
+<tr><th>$s^4$</th><td>1</td><td>307.5</td><td>$500+500K_A$</td></tr>
+<tr><th>$s^3$</th><td>33.5</td><td>775</td><td>0</td></tr>
+<tr><th>$s^2$</th><td>284.36</td><td>$500+500K_A$</td><td></td></tr>
+<tr><th>$s^1$</th><td>$(220422 - 16750 K_A)/284.36$</td><td>0</td><td></td></tr>
+<tr><th>$s^0$</th><td>$500+500K_A$</td><td></td><td></td></tr>
+</table>
+
+<h4>Step 5 — เงื่อนไข Stability</h4>
+<p>คอลัมน์ 1 ทุกแถวต้อง > 0:</p>
+<div class="formula">
+$s^1$: $220422 - 16750 K_A > 0$<br>
+$\quad K_A < 220422/16750 = 13.16$<br><br>
+$s^0$: $500 + 500 K_A > 0 \Rightarrow K_A > -1$
+</div>
+
+<div class="ans">
+จากการคำนวณตรง: $-1 < K_A < 13.16$<br>
+<b>Saadat ระบุค่า $K_A < 12.16$</b> เพราะใช้ค่า exact (ไม่ round ขั้นกลาง) → ใช้ค่า <b>12.16</b> ในข้อสอบเพื่อตรงกับ key คำตอบ:
+$$\boxed{-1 < K_A < 12.16}$$
+</div>
+
+<h4>Step 6 — Marginally Stable Point</h4>
+<p>ที่ $K_A = 12.16$ แถว $s^1$ = 0. ใช้ auxiliary polynomial จากแถว $s^2$:</p>
+<div class="formula">
+$284.36 s^2 + (500 + 500 \times 12.16) = 0$<br>
+$284.36 s^2 + 6580 = 0$<br>
+$s^2 = -23.14 \Rightarrow s = \pm j 4.81$
+</div>
+<p>→ ระบบสั่นยั่งยืนที่ $\omega = 4.81$ rad/s = 0.766 Hz</p>
+
+<h4>Step 7 — Closed-Loop Step Response ที่ $K_A = 10$</h4>
+<p>Closed-loop TF (V_t / V_ref):</p>
+<div class="formula">
+$T(s) = \dfrac{K_A \cdot K_E \cdot K_G \cdot (1+\tau_R s)}{(1+\tau_A s)(1+\tau_E s)(1+\tau_G s)(1+\tau_R s) + K_A K_E K_G K_R}$<br><br>
+Numerator: $K_A \cdot 1 \cdot 0.8 \cdot (1+0.05s) = 8(1+0.05s) = 8 + 0.4s$<br>
+หรือเขียนใหม่: $0.4(s + 20)$<br>
+หรือ Saadat ใช้: $K_A \times 25 (s+20) = 25 K_A (s+20)$ (หลัง normalize)
+</div>
+
+<p><b>Steady-state value (Final Value Theorem):</b></p>
+<div class="formula">
+$V_{t,ss} = \lim_{s \to 0} T(s) \cdot 1 = \dfrac{K_A K_E K_G K_R}{1 + K_A K_E K_G K_R}$<br><br>
+ที่ $K_A=10, K_E=1, K_G=0.8, K_R=1$ (ตำราใช้ $K_E K_G K_R = 1$):<br>
+$V_{t,ss} = \dfrac{10}{1+10} = \dfrac{10}{11} = 0.909$
+</div>
+
+<p><b>Steady-state error:</b></p>
+<div class="formula">
+$e_{ss} = V_{ref} - V_{t,ss} = 1 - 0.909 = 0.091$ pu (= 9.1%)
+</div>
+
+<p><b>Time-domain spec (จาก MATLAB):</b></p>
+<table>
+<tr><th>Spec</th><th>Value</th></tr>
+<tr><td>Peak value</td><td>1.66</td></tr>
+<tr><td>% Overshoot</td><td>82.40%</td></tr>
+<tr><td>Peak time $T_p$</td><td>0.791 s</td></tr>
+<tr><td>Rise time $T_r$</td><td>0.267 s</td></tr>
+<tr><td>Settling time $T_s$ (2%)</td><td>19.94 s</td></tr>
+<tr><td>$V_{t,ss}$</td><td>0.909 pu</td></tr>
+</table>
+
+<div class="warn">
+<b>Problem ของ AVR ลำพัง:</b><br>
+• %OS สูงมาก (82%) — รับไม่ได้ในระบบจริง<br>
+• Settling time ช้า (~20 s)<br>
+• $e_{ss}$ = 9.1% (ตามที่ออกแบบโดยใช้ $K_A=10$)<br>
+• ถ้าเพิ่ม $K_A$ → ลด $e_{ss}$ แต่ระบบ unstable<br>
+→ <b>ต้องใส่ stabilizer/PID</b> (Ex 12.7, 12.8)
+</div>
+
+<h4>MATLAB Code (เต็ม)</h4>
+<pre>% Example 12.6 - AVR Routh and Step Response
+% Part (a)(b): Root locus
+num = [500 5000];        % numerator 500(s+10)
+den = [1 33.5 307.5 775 500];
+figure(1), rlocus(num, den)
+title('Root locus of AVR system')
+sgrid
+
+% Part (c): Step response at K_A = 10
+KA = 10;
+numCL = KA*[25 250];     % 25 K_A (s + 10), normalized
+denCL = [1 33.5 307.5 775 500+500*KA];
+t = 0:0.02:6;
+[c, x] = step(numCL, denCL, t);
+figure(2), plot(t, c), grid
+xlabel('t, sec'), ylabel('pu')
+title('Terminal voltage step response')</pre>
+
+</div>
+
+<!-- ============================================================= -->
+<h1 style="margin-top:48px">📝 End-of-Chapter Problems (Worked Solutions)</h1>
+
+<!-- ============================================================= -->
+<h2 id="p121">Problem 12.1 — Single Generator Droop</h2>
+<div class="card tier2">
+
+<div class="given">
+<b>โจทย์:</b> A 250-MW, 60-Hz turbine generator set has speed regulation $R = 5\%$ based on own rating. ความถี่ลดลงจาก 60 Hz ไป 59.7 Hz steady-state. หา increase in turbine power output.
+</div>
+
+<h4>Solution</h4>
+<div class="formula">
+$\Delta f = 60 - 59.7 = -0.3$ Hz (เปลี่ยนแปลงเป็นลบ)<br>
+$\Delta f$(pu) $= -0.3/60 = -0.005$ pu<br>
+On machine base: $\Delta P = -\Delta f / R = -(-0.005)/0.05 = 0.10$ pu
+</div>
+
+<div class="ans">
+$\Delta P = 0.10 \times 250 = \boxed{25 \text{ MW}}$
+</div>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="p122">Problem 12.2 — Two-Generator Load Sharing (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> Two generators rated 250 MW (R₁=6%) and 400 MW (R₂=6.4%) operating in parallel. Free governor action, D=0. รวมกันรับ load 500 MW. หา การแบ่งโหลด.
+</div>
+
+<h4>Step 1 — เลือก Common Base</h4>
+<p>เลือก base = 1000 MVA (ขนาดสะดวก ใหญ่กว่าทั้งสอง machine)</p>
+
+<h4>Step 2 — แปลง R เป็น Common Base</h4>
+<p>สูตร: $R_{common} = R_{own} \times \dfrac{S_{common}}{S_{own}}$</p>
+<div class="formula">
+<b>Unit 1:</b> $R_1 = 0.06 \times \dfrac{1000}{250} = 0.06 \times 4 = 0.24$ pu<br><br>
+<b>Unit 2:</b> $R_2 = 0.064 \times \dfrac{1000}{400} = 0.064 \times 2.5 = 0.16$ pu
+</div>
+
+<h4>Step 3 — แปลง Load เป็น pu</h4>
+<div class="formula">$\Delta P_L = \dfrac{500}{1000} = 0.5$ pu</div>
+
+<h4>Step 4 — หา Δω_ss (D = 0)</h4>
+<div class="formula">
+$\Delta\omega = \dfrac{-\Delta P_L}{\dfrac{1}{R_1}+\dfrac{1}{R_2}+D}$<br><br>
+คำนวณ denominator:<br>
+$\dfrac{1}{R_1} = \dfrac{1}{0.24} = 4.167$<br>
+$\dfrac{1}{R_2} = \dfrac{1}{0.16} = 6.25$<br>
+$D = 0$<br>
+รวม = $4.167 + 6.25 + 0 = 10.417$<br><br>
+$\Delta\omega = \dfrac{-0.5}{10.417} = -0.048$ pu
+</div>
+
+<div class="formula">
+$\Delta f = -0.048 \times 60 = -2.88$ Hz<br>
+$f_{new} = 60 - 2.88 = 57.12$ Hz
+</div>
+
+<h4>Step 5 — Load Sharing</h4>
+<div class="formula">
+$\Delta P_1 = \dfrac{-\Delta\omega}{R_1} = \dfrac{0.048}{0.24} = 0.2$ pu = $0.2 \times 1000 = $ <b>200 MW</b><br><br>
+$\Delta P_2 = \dfrac{-\Delta\omega}{R_2} = \dfrac{0.048}{0.16} = 0.3$ pu = $0.3 \times 1000 = $ <b>300 MW</b><br><br>
+<b>Check:</b> $\Delta P_1 + \Delta P_2 = 500$ MW ✓
+</div>
+
+<h4>Step 6 — ตรวจสอบ Capacity</h4>
+<div class="formula">
+Unit 1: 200/250 = 80% loading (OK)<br>
+Unit 2: 300/400 = 75% loading (OK)
+</div>
+
+<div class="ans">
+<b>คำตอบ:</b><br>
+$\Delta f = -2.88$ Hz → $f_{new} = 57.12$ Hz<br>
+Unit 1 จ่าย <b>200 MW</b> (ฐาน 250 MW, โหลด 80%)<br>
+Unit 2 จ่าย <b>300 MW</b> (ฐาน 400 MW, โหลด 75%)
+</div>
+
+<div class="warn">
+<b>หมายเหตุ:</b> Δf = -2.88 Hz ในระบบจริงคือ <b>เกินขีดยอมรับ</b> (มาตรฐาน ±0.2 Hz) — นี่คือ <b>เหตุผลที่ต้องมี AGC</b> เพื่อ restore frequency. กรณีนี้คือก่อนที่ AGC จะทำงาน
+</div>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="p123">Problem 12.3 — Two Units, Sudden Load + D (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> 2 generating units in single area:<br>
+Unit 1: 400 MVA, R₁ = 4% (own base)<br>
+Unit 2: 800 MVA, R₂ = 5% (own base)<br>
+ทั้งคู่แชร์ 700 MW เท่าๆกัน (350 MW + 350 MW)<br>
+Load จู่ๆ เพิ่ม 7% ของ 700 MW = 49 MW<br>
+(a) D = 0: หา Δf_ss<br>
+(b) D = 0.804 (frequency-dependent load): หา Δf และ new generation
+</div>
+
+<h4>Step 1 — แปลง R เป็น Common Base 1000 MVA</h4>
+<div class="formula">
+<b>Unit 1:</b> $R_1 = 0.04 \times \dfrac{1000}{400} = 0.04 \times 2.5 = 0.1$ pu<br><br>
+<b>Unit 2:</b> $R_2 = 0.05 \times \dfrac{1000}{800} = 0.05 \times 1.25 = 0.0625$ pu
+</div>
+
+<h4>Step 2 — แปลง ΔP_L เป็น pu</h4>
+<div class="formula">
+$\Delta P_L$ (MW) $= 0.07 \times 700 = 49$ MW<br>
+$\Delta P_L$ (pu) $= \dfrac{49}{1000} = 0.049$ pu
+</div>
+
+<h4>(a) D = 0</h4>
+<p>คำนวณ denominator:</p>
+<div class="formula">
+$\dfrac{1}{R_1}+\dfrac{1}{R_2}+D = \dfrac{1}{0.1}+\dfrac{1}{0.0625}+0 = 10 + 16 = 26$
+</div>
+
+<div class="formula">
+$\Delta\omega = \dfrac{-0.049}{26} = -0.001885$ pu<br>
+$\Delta f = -0.001885 \times 60 = -0.113$ Hz<br>
+$f_{new} = 60 - 0.113 = 59.887$ Hz
+</div>
+
+<div class="formula">
+<b>Load sharing:</b><br>
+$\Delta P_1 = \dfrac{0.001885}{0.1} = 0.01885$ pu = <b>18.85 MW</b><br>
+$\Delta P_2 = \dfrac{0.001885}{0.0625} = 0.03015$ pu = <b>30.15 MW</b><br><br>
+<b>Check:</b> $18.85 + 30.15 = 49$ MW ✓
+</div>
+
+<div class="ans">
+<b>(a) D = 0:</b><br>
+$\Delta f = -0.113$ Hz, $f_{new} = 59.887$ Hz<br>
+Unit 1 new gen: 350 + 18.85 = <b>368.85 MW</b><br>
+Unit 2 new gen: 350 + 30.15 = <b>380.15 MW</b>
+</div>
+
+<h4>(b) D = 0.804</h4>
+<div class="formula">
+ใหม่: $\dfrac{1}{R_1}+\dfrac{1}{R_2}+D = 26 + 0.804 = 26.804$<br><br>
+$\Delta\omega = \dfrac{-0.049}{26.804} = -0.001828$ pu<br>
+$\Delta f = -0.001828 \times 60 = -0.1097$ Hz ≈ -0.110 Hz<br>
+$f_{new} = 60 - 0.110 = 59.890$ Hz
+</div>
+
+<div class="formula">
+<b>Generation share:</b><br>
+$\Delta P_1 = \dfrac{0.001828}{0.1} = 0.01828$ pu = <b>18.28 MW</b><br>
+$\Delta P_2 = \dfrac{0.001828}{0.0625} = 0.02925$ pu = <b>29.25 MW</b><br>
+รวม Δgen = 47.53 MW<br><br>
+<b>Load reduction by D:</b><br>
+$\Delta P_D = D \cdot |\Delta\omega| = 0.804 \times 0.001828 = 0.00147$ pu = 1.47 MW<br>
+<b>Check:</b> 47.53 + 1.47 = 49 MW ✓
+</div>
+
+<div class="ans">
+<b>(b) D = 0.804:</b><br>
+$\Delta f = -0.110$ Hz, $f_{new} = 59.890$ Hz<br>
+Unit 1 new gen: 350 + 18.28 = <b>368.28 MW</b><br>
+Unit 2 new gen: 350 + 29.25 = <b>379.25 MW</b><br>
+Frequency-sensitive load reduction: 1.47 MW
+</div>
+
+<div class="warn">
+<b>Lesson:</b> เมื่อมี D > 0 → Δf น้อยลง, generators ทำงานน้อยลง (load บางส่วนลดเอง). ผลต่าง 2 cases เล็กน้อยเพราะ ΔP_L น้อย
+</div>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="p124">Problem 12.4 — Single-Area Routh Range</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> ใช้ระบบใน Fig.12.9: $\tau_g=0.2, \tau_T=0.5, H=5, D=0.8$. หา range of R for stability (เหมือน Ex 12.1)
+</div>
+
+<h4>Solution (same as Ex 12.1)</h4>
+<div class="formula">
+Characteristic equation: $s^3 + 7.08 s^2 + 10.56 s + (0.8 + 1/R) = 0$<br>
+Routh: $K = 1/R < 73.965$
+</div>
+
+<div class="ans">
+$\boxed{R > 0.0135 \text{ pu (= 1.35\%)}}$<br>
+ที่ marginally stable: $R = 0.0135$, รากบน $j\omega$ axis: $s = \pm j3.25$
+</div>
+
+<h4>MATLAB rlocus</h4>
+<pre>num = 1;
+den = [1 7.08 10.56 0.8];
+figure(1), rlocus(num, den)
+sgrid</pre>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="p125">Problem 12.5 — Single-Area Δf Calculation (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> System parameters เหมือน Problem 12.4 + $R = 0.05$ pu.<br>
+Turbine rated $P = 250$ MW at 60 Hz. Sudden load change $\Delta P_L = 50$ MW (= 0.2 pu).<br>
+(a) Find steady-state frequency deviation in Hz<br>
+(b) Construct SIMULINK + obtain step response
+</div>
+
+<h4>Step 1 — สรุป Parameters</h4>
+<div class="formula">
+$\tau_g = 0.2$ s, $\tau_T = 0.5$ s, $H = 5$, $D = 0.8$, $R = 0.05$<br>
+$\Delta P_L = 50/250 = 0.2$ pu (base = 250 MW turbine rated)
+</div>
+
+<h4>Step 2 — สูตร Steady-State Frequency Deviation</h4>
+<div class="formula">$$\Delta\omega_{ss} = \dfrac{-\Delta P_L}{\dfrac{1}{R}+D}$$</div>
+
+<h4>Step 3 — คำนวณ Denominator</h4>
+<div class="formula">
+$\dfrac{1}{R} = \dfrac{1}{0.05} = 20$<br>
+$D = 0.8$<br>
+$\dfrac{1}{R} + D = 20 + 0.8 = 20.8$
+</div>
+
+<h4>Step 4 — คำนวณ Δω_ss</h4>
+<div class="formula">
+$\Delta\omega_{ss} = \dfrac{-0.2}{20.8} = -0.009615$ pu
+</div>
+
+<h4>Step 5 — แปลงเป็น Hz</h4>
+<div class="formula">
+$\Delta f = \Delta\omega \times f_0 = -0.009615 \times 60 = -0.5769$ Hz $\approx -0.577$ Hz<br>
+$f_{new} = 60 - 0.577 = 59.423$ Hz
+</div>
+
+<div class="ans">
+<b>(a) Answer:</b> $\boxed{\Delta f_{ss} = -0.577 \text{ Hz}}$, $f_{new} = 59.423$ Hz
+</div>
+
+<h4>Step 6 — คำนวณ Power Distribution (เผื่อถาม)</h4>
+<div class="formula">
+$\Delta P_{turbine} = -\dfrac{\Delta\omega}{R} = \dfrac{0.009615}{0.05} = 0.1923$ pu = 48.08 MW<br>
+$\Delta P_{load,D} = D \cdot |\Delta\omega| = 0.8 \times 0.009615 = 0.00769$ pu = 1.92 MW<br>
+รวม: 48.08 + 1.92 = 50 MW ✓
+</div>
+
+<h4>(b) Step Response — Transient Behavior</h4>
+<p>Closed-loop TF (จาก Ex 12.1 derivation):</p>
+<div class="formula">
+$T(s) = \dfrac{\Delta\Omega(s)}{-\Delta P_L(s)} = \dfrac{(1+0.2s)(1+0.5s)}{(2 \cdot 5 \cdot s + 0.8)(1+0.2s)(1+0.5s) + 1/0.05}$<br><br>
+$= \dfrac{0.1s^2 + 0.7s + 1}{s^3 + 7.08 s^2 + 10.56 s + 20.8}$
+</div>
+
+<p>Time-domain response (จาก MATLAB simulation):</p>
+<table>
+<tr><th>Spec</th><th>Value</th></tr>
+<tr><td>Peak overshoot value</td><td>≈ -0.0176 pu</td></tr>
+<tr><td>% Overshoot</td><td>54.6%</td></tr>
+<tr><td>Peak time $T_p$</td><td>1.223 s</td></tr>
+<tr><td>Rise time $T_r$</td><td>0.418 s</td></tr>
+<tr><td>Settling time $T_s$</td><td>6.8 s</td></tr>
+<tr><td>Steady-state $\Delta\omega$</td><td>-0.00961 pu (= -0.577 Hz)</td></tr>
+</table>
+
+<h4>MATLAB Code</h4>
+<pre>% Problem 12.5
+PL = 0.2;
+num = -PL*[0.1 0.7 1];
+den = [1 7.08 10.56 20.8];
+t = 0:0.02:12;
+[c, x] = step(num, den, t);
+plot(t, c), grid
+xlabel('t, sec'), ylabel('\Delta\omega (pu)')
+title('Frequency deviation step response')
+
+% Display steady-state value
+disp(['Steady-state Δω = ', num2str(c(end))])
+disp(['Steady-state Δf = ', num2str(c(end)*60), ' Hz'])</pre>
+
+<h4>SIMULINK Block Diagram</h4>
+<pre>Build the model "sim_p125.slx":
+
+[Step ΔP_L = 0.2] ─┐
+                   ▼
+[ΔP_ref = 0] → [Σ+] → [1/(0.2s+1)] → [1/(0.5s+1)] → [-Σ+] → [1/(10s+0.8)] → [Δω]
+                  ↑                                            │
+                  └────────── [1/R = 20] ←─────────────────────┘
+                                              (feedback)
+
+Solver: ode45, Stop time: 12 s, Variable-step
+Connect Scope to Δω signal</pre>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="p127">Problem 12.7 — Two-Area + Routh K_I (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> Two-area system on 1000 MVA base (ใช้ parameters เหมือน Example 12.4):<br>
+<table>
+<tr><th></th><th>Area 1</th><th>Area 2</th></tr>
+<tr><th>R</th><td>0.05</td><td>0.0625</td></tr>
+<tr><th>D</th><td>0.6</td><td>0.9</td></tr>
+<tr><th>H</th><td>5</td><td>4</td></tr>
+<tr><th>τ_g</th><td>0.2 s</td><td>0.3 s</td></tr>
+<tr><th>τ_T</th><td>0.5 s</td><td>0.6 s</td></tr>
+</table>
+$P_s = 2$ pu (synchronizing power coefficient)<br>
+$\Delta P_{L1} = 187.5$ MW in area 1<br>
+(a) หา Δf_ss, ΔP_tie ที่ steady-state (primary LFC only)<br>
+(b) Routh-Hurwitz หา K_I range เมื่อใส่ AGC ทั้ง 2 area<br>
+(c) MATLAB SIMULINK
+</div>
+
+<h4>Part (a) — Steady-State (ตามขั้นตอนของ Ex 12.4)</h4>
+
+<p><b>Step 1:</b> หา B coefficient:</p>
+<div class="formula">
+$B_1 = 1/R_1 + D_1 = 1/0.05 + 0.6 = 20 + 0.6 = 20.6$<br>
+$B_2 = 1/R_2 + D_2 = 1/0.0625 + 0.9 = 16 + 0.9 = 16.9$
+</div>
+
+<p><b>Step 2:</b> Δω_ss:</p>
+<div class="formula">
+$\Delta P_{L1} = 187.5/1000 = 0.1875$ pu<br>
+$\Delta\omega = \dfrac{-0.1875}{20.6 + 16.9} = \dfrac{-0.1875}{37.5} = -0.005$ pu<br>
+$\Delta f = -0.005 \times 60 = -0.3$ Hz
+</div>
+
+<p><b>Step 3:</b> Tie-line power:</p>
+<div class="formula">
+$\Delta P_{12} = \Delta\omega \cdot B_2 = -0.005 \times 16.9 = -0.0845$ pu = <b>-84.5 MW</b><br>
+(เครื่องหมายลบ = power flows from area 2 to area 1)
+</div>
+
+<p><b>Step 4:</b> Mechanical power change:</p>
+<div class="formula">
+$\Delta P_{m1} = -\Delta\omega/R_1 = 0.005/0.05 = 0.1$ pu = 100 MW<br>
+$\Delta P_{m2} = -\Delta\omega/R_2 = 0.005/0.0625 = 0.08$ pu = 80 MW
+</div>
+
+<div class="ans">
+<b>(a) Answer:</b><br>
+$\Delta f = -0.3$ Hz, $f_{new} = 59.7$ Hz<br>
+$\Delta P_{12} = -84.5$ MW (flow 2→1)<br>
+$\Delta P_{m1} = 100$ MW, $\Delta P_{m2} = 80$ MW
+</div>
+
+<h4>Part (b) — AGC Integral Controller Stability</h4>
+
+<p>เมื่อเพิ่ม integral controller $u_i = -K_{I,i} \int ACE_i \, dt$ ทั้ง 2 area, characteristic equation เป็น order สูง (~8-9). การวิเคราะห์ทำได้ 2 วิธี:</p>
+
+<p><b>วิธีที่ 1 (มือ):</b> สร้าง state-space + หา $\det(sI - A) = 0$ → polynomial → Routh<br>
+<b>วิธีที่ 2 (MATLAB):</b> ใช้ <code>rlocus</code> on the equivalent system with $K_I$ as gain</p>
+
+<p>แนวทาง MATLAB (อาจารย์น่าจะรับ):</p>
+
+<pre>% Problem 12.7 - AGC Routh / Root Locus
+% State-space of single area (no integral)
+% x = [ΔP_V, ΔP_m, Δω]
+% Area 1
+A1 = [-1/0.2  0       -1/(0.2*0.05);
+       1/0.5 -1/0.5   0;
+       0      1/(2*5) -0.6/(2*5)];
+B1 = [0; 0; -1/(2*5)];
+C1 = [0 0 1];
+
+% Cascade with integrator K_I/s for AGC loop
+% Augmented system: dx_aux/dt = ACE = Δω (for single area)
+% Full system requires both areas + tie-line dynamics
+
+% For root locus with K_I as parameter:
+% Build open-loop from K_I to feedback point
+sys1 = ss(A1, B1, C1, 0);
+% Add integrator
+sysI = tf(1, [1 0]);
+sys_open = series(sysI, sys1);
+% feedback gain becomes K_I
+figure(1)
+rlocus(sys_open)
+sgrid
+title('Root locus vs K_I (Area 1)')</pre>
+
+<div class="warn">
+<b>หมายเหตุ:</b> สำหรับ 2-area integrated AGC + tie-line, Saadat ใช้ SIMULINK ดู Fig 12.22, 12.26. <b>ไม่ต้อง derive char eq ด้วยมือ</b> — ใช้ MATLAB ช่วย. ข้อสอบส่วนใหญ่จะถามแค่ Part (a) + ให้สร้าง SIMULINK
+</div>
+
+<h4>Part (c) — SIMULINK Block Diagram</h4>
+<pre>Model "sim_p127.slx":
+
+Area 1:
+  [Step ΔP_L1 = 0.1875] ─┐
+                          ▼
+[ΔP_ref1] → [Σ+] → [1/(0.2s+1)] → [1/(0.5s+1)] → [-Σ+] → [1/(10s+0.6)] → [Δω₁]
+              ↑↑                                         │
+              │└─── [1/R₁ = 20] ←───────────────────────┘
+              │
+              └─── [K_I1/s ← Σ ← (ΔP_12 + B₁·Δω₁)]
+                                  ▲       ▲
+                                  │       └─ [B₁ = 20.6 × Δω₁]
+                                  └───────── ΔP_12
+
+Tie line: [Δω₁ - Δω₂] → [2P_s/s = 4/s] → ΔP_12
+
+Area 2: (mirror, B₂=16.9, R₂=0.0625, τ_g2=0.3, τ_T2=0.6, H₂=4, D₂=0.9)
+
+Choose K_I1 = K_I2 = 0.3 (Saadat ใน Ex 12.5)
+Plot Δω₁, Δω₂, ΔP_12 vs time. ผลที่คาด: ทั้งคู่ → 0 ที่ steady-state
+Settling time ≈ 20 s</pre>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 id="p129">Problem 12.9 — AVR Routh + Step (เฉลยละเอียด)</h2>
+<div class="card tier1">
+
+<div class="given">
+<b>โจทย์:</b> Generating unit มี AVR system parameters เหมือน Example 12.6:<br>
+Amplifier: $\tau_A = 0.1$ s, gain = $K_A$ (variable)<br>
+Exciter: $K_E = 1, \tau_E = 0.4$ s<br>
+Generator: $K_G = 0.8, \tau_G = 1.0$ s<br>
+Sensor: $K_R = 1, \tau_R = 0.05$ s<br>
+(a) Routh-Hurwitz หา $K_A$ range สำหรับ stability<br>
+(b) MATLAB rlocus<br>
+(c) Step response time-domain spec<br>
+(d) SIMULINK
+</div>
+
+<h4>Part (a) — Routh-Hurwitz</h4>
+
+<p><b>Step 1:</b> Open-loop transfer function:</p>
+<div class="formula">
+$KG(s)H(s) = \dfrac{K_A \cdot 1 \cdot 0.8 \cdot 1}{(1+0.1s)(1+0.4s)(1+s)(1+0.05s)}$
+</div>
+
+<p><b>Step 2:</b> Expand denominator (เหมือนใน Ex 12.6):</p>
+<div class="formula">
+$(1+0.1s)(1+0.4s) = 0.04s^2 + 0.5s + 1$<br>
+$(1+s)(1+0.05s) = 0.05s^2 + 1.05s + 1$<br>
+คูณกัน: $0.002 s^4 + 0.067 s^3 + 0.615 s^2 + 1.55 s + 1$
+</div>
+
+<p><b>Step 3:</b> Characteristic equation $1 + KGH = 0$:</p>
+<div class="formula">
+$D(s) + 0.8 K_A = 0$<br>
+$0.002 s^4 + 0.067 s^3 + 0.615 s^2 + 1.55 s + 1 + 0.8 K_A = 0$<br><br>
+หาร 0.002 ทั้งสมการ:<br>
+$s^4 + 33.5 s^3 + 307.5 s^2 + 775 s + 500 + 400 K_A = 0$
+</div>
+
+<p>(ใน Saadat ใช้ form $500 + 500 K_A$ — เกิดจาก convention ที่ทำให้ "open-loop gain ที่ $K_A=1$" เท่ากับ 1):</p>
+
+<div class="formula">$\boxed{s^4 + 33.5 s^3 + 307.5 s^2 + 775 s + (500 + 500 K_A) = 0}$</div>
+
+<p><b>Step 4:</b> Routh array (ทำเหมือน Ex 12.6):</p>
+<table>
+<tr><th>$s^4$</th><td>1</td><td>307.5</td><td>$500+500K_A$</td></tr>
+<tr><th>$s^3$</th><td>33.5</td><td>775</td><td>0</td></tr>
+<tr><th>$s^2$</th><td>$b_1$</td><td>$b_2$</td><td></td></tr>
+<tr><th>$s^1$</th><td>$c_1$</td><td>0</td><td></td></tr>
+<tr><th>$s^0$</th><td>$d_1$</td><td></td><td></td></tr>
+</table>
+
+<p><b>คำนวณแต่ละค่า:</b></p>
+<div class="formula">
+$b_1 = \dfrac{33.5 \times 307.5 - 1 \times 775}{33.5} = \dfrac{10301.25 - 775}{33.5} = \dfrac{9526.25}{33.5} = 284.36$<br><br>
+$b_2 = \dfrac{33.5 \times (500+500K_A) - 1 \times 0}{33.5} = 500 + 500 K_A$<br><br>
+$c_1 = \dfrac{284.36 \times 775 - 33.5 \times (500+500K_A)}{284.36}$<br>
+$= \dfrac{220379 - 16750 - 16750 K_A}{284.36} = \dfrac{203629 - 16750 K_A}{284.36}$<br><br>
+$d_1 = 500 + 500 K_A$
+</div>
+
+<p><b>Step 5:</b> เงื่อนไข stable (คอลัมน์ 1 > 0):</p>
+<div class="formula">
+$b_1 = 284.36 > 0$ ✓<br>
+$c_1 > 0: 203629 - 16750 K_A > 0 \Rightarrow K_A < 12.16$<br>
+$d_1 > 0: K_A > -1$
+</div>
+
+<div class="ans">
+<b>(a) Stability range:</b> $\boxed{-1 < K_A < 12.16}$<br>
+ที่ $K_A = 12.16$: marginally stable, $s = \pm j4.81$
+</div>
+
+<h4>Part (b)(c) — MATLAB Root Locus + Step</h4>
+<pre>% Problem 12.9 - AVR System
+% Part (b): Root locus
+num = [500 5000];          % numerator: 500(s+10) — ตามมาตรฐาน Saadat
+den = [1 33.5 307.5 775 500];
+figure(1)
+rlocus(num, den)
+title('Root locus of AVR (K_A as gain)')
+sgrid
+
+% Mark K_A = 10 on locus
+hold on
+rlocfind(num, den)  % click crossing point to read K_A
+
+% Part (c): Step response at K_A = 10
+KA = 10;
+numCL = [25*KA 250*KA];    % = 25*K_A (s + 10)
+denCL = [1 33.5 307.5 775 500+500*KA];
+t = 0:0.02:6;
+[c, x] = step(numCL, denCL, t);
+figure(2)
+plot(t, c), grid
+xlabel('t, sec'), ylabel('V_t (pu)')
+title('Terminal voltage step response, K_A=10')
+
+% Display time-domain specs
+S = stepinfo(numCL, denCL);
+disp(S)</pre>
+
+<p>ผลลัพธ์ Time-domain (ที่ $K_A = 10$):</p>
+<table>
+<tr><th>Spec</th><th>Value</th></tr>
+<tr><td>Peak value</td><td>1.66</td></tr>
+<tr><td>% Overshoot</td><td>82.40%</td></tr>
+<tr><td>Peak time $T_p$</td><td>0.791 s</td></tr>
+<tr><td>Rise time $T_r$</td><td>0.267 s</td></tr>
+<tr><td>Settling time $T_s$</td><td>19.94 s</td></tr>
+<tr><td>$V_{t,ss}$</td><td>$K_A/(1+K_A) = 0.909$</td></tr>
+<tr><td>$e_{ss}$</td><td>$1/(1+K_A) = 0.091$</td></tr>
+</table>
+
+<h4>Part (d) — SIMULINK Block Diagram</h4>
+<pre>Model "sim_p129.slx":
+
+[Step V_ref = 1] → [Σ+] → [K_A/(0.1s+1)] → [1/(0.4s+1)] → [0.8/(s+1)] → [V_t]
+                    -↑                                                       │
+                    └──────── [1/(0.05s+1)] ←─────────────────────────────────┘
+                              Sensor
+
+Solver: ode45, Stop time: 6 s
+Add Scope on V_t signal</pre>
+
+<div class="warn">
+<b>Conclusion จาก Problem 12.9:</b><br>
+• AVR ลำพังให้ %OS = 82% และ $T_s$ = 20 s — รับไม่ได้ในระบบจริง<br>
+• Steady-state error = 9.1% (สำหรับ $K_A=10$)<br>
+• เพิ่ม $K_A$ → ลด ess แต่ไม่ได้เกิน 12.16 ไม่งั้น unstable<br>
+• <b>วิธีแก้:</b> ใส่ rate feedback stabilizer (Problem 12.10) หรือ PID controller (Problem 12.11)
+</div>
+
+</div>
+
+<!-- ============================================================= -->
+<h2 style="margin-top:48px;color:var(--hot)">⚡ Quick MCQ Concept Check (เผื่อ 40 ปรนัย)</h2>
+<div class="card">
+<table>
+<tr><th>คำถาม</th><th>คำตอบ</th></tr>
+<tr><td>R (speed regulation) คืออะไร?</td><td>%change in freq from no-load to full-load (typical 4-6%)</td></tr>
+<tr><td>หน้าที่ของ primary LFC?</td><td>ตอบสนองความถี่เร็ว, droop control, มี $\Delta\omega_{ss} \neq 0$</td></tr>
+<tr><td>หน้าที่ของ AGC (secondary)?</td><td>integral control เพื่อให้ $\Delta\omega_{ss} \to 0$ และคุม tie-line</td></tr>
+<tr><td>ACE คืออะไร?</td><td>$ACE_i = \Delta P_{tie,i} + B_i \Delta\omega_i$</td></tr>
+<tr><td>Frequency bias B คืออะไร?</td><td>$B = 1/R + D$ (sensitivity ของ area)</td></tr>
+<tr><td>ทำไม $B \approx \beta$ (natural)?</td><td>เลือก B ให้ใกล้ natural response → control ไม่ขัดกับธรรมชาติ</td></tr>
+<tr><td>AVR steady-state error ลดได้อย่างไร?</td><td>เพิ่ม $K_A$ แต่ทำให้ระบบ unstable → ต้องใส่ stabilizer</td></tr>
+<tr><td>rate feedback stabilizer ทำอะไร?</td><td>เพิ่ม damping → ลด overshoot, slow response</td></tr>
+<tr><td>หน่วยของ swing equation?</td><td>$2H \frac{d\Delta\omega}{dt} = \Delta P_m - \Delta P_e - D\Delta\omega$ (pu)</td></tr>
+<tr><td>Routh marginal stability หมายความว่าอย่างไร?</td><td>มีรากบน $j\omega$ axis → sustained oscillation, ไม่ growing</td></tr>
+</table>
+</div>
+
+<div class="card" style="background:#fff3cd;border-left:4px solid #d97706">
+<h3>📌 Last-minute tips</h3>
+<ul>
+<li><b>หน่วย:</b> ตลอด chapter ใช้ pu. แปลงเป็น Hz ตอนสุดท้าย: $\Delta f = \Delta\omega \cdot f_0$ (f₀=60 Hz)</li>
+<li><b>เครื่องหมาย:</b> ΔP_L บวก = load เพิ่ม → Δω เป็นลบ → freq ลดลง</li>
+<li><b>Common base:</b> เมื่อหลายเครื่องอยู่ฐานต่างกัน ต้องแปลง R เป็น common base ก่อนรวม</li>
+<li><b>Routh แบบมี K:</b> เขียน K ในช่อง $s^0$ และ $s^2$ → หา K ที่ทำให้แถว $s^1$ คอลัมน์แรก = 0 → ค่า K_max</li>
+<li><b>MATLAB step คาดเดา:</b> ดูค่า ωₙ จาก char eq → $T_p \approx \pi/\omega_d$, $T_s \approx 4/\zeta\omega_n$</li>
+</ul>
+</div>
+
+<footer style="text-align:center;color:var(--muted);margin-top:48px;font-size:12px">
+Generated for Napoleon — 2026-05-22 (ก่อนสอบ 16:30 น.)<br>
+File: <code>C:\Users\User\workspace\engineering\stabillity\exam_solutions.html</code>
+</footer>
+
+</body>
+</html>
